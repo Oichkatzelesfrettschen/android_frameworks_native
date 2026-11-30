@@ -402,6 +402,15 @@ EGLBoolean egl_display_t::initialize(EGLint* major, EGLint* minor) {
             }
         } while (*start != '\0');
 
+        // A driver without EGL_EXT_buffer_age still renders into the native window's own
+        // buffers. Where the board confirms that the GPU keeps a buffer's contents between
+        // renders, the wrapper reports the age the window tracks (NATIVE_WINDOW_BUFFER_AGE).
+        wrapperBufferAge = !findExtension(disp.queryString.extensions, "EGL_EXT_buffer_age") &&
+                base::GetBoolProperty("ro.egl.wrapper_buffer_age", false);
+        if (wrapperBufferAge) {
+            extensionStrings.push_back("EGL_EXT_buffer_age");
+        }
+
         egl_cache_t::get()->initialize(this);
 
         finishOnSwap = base::GetBoolProperty("debug.egl.finish", false);

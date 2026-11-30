@@ -121,6 +121,8 @@ public:
     bool finishOnSwap;       // property: debug.egl.finish
     bool traceGpuCompletion; // property: debug.egl.traceGpuCompletion
     bool hasColorSpaceSupport;
+    // True when the wrapper answers EGL_BUFFER_AGE_EXT from the native window.
+    bool wrapperBufferAge = false;
 
 private:
     uint32_t refs;

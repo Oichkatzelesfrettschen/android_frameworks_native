@@ -878,6 +878,17 @@ EGLBoolean eglQuerySurfaceImpl(EGLDisplay dpy, EGLSurface surface, EGLint attrib
     if (!_s.get()) return setError(EGL_BAD_SURFACE, (EGLBoolean)EGL_FALSE);
 
     egl_surface_t const* const s = get_surface(surface);
+    if (attribute == EGL_BUFFER_AGE_EXT && dp->wrapperBufferAge) {
+        // A surface without a native window has no buffer history, so its age is 0
+        // (undefined contents), which makes the caller redraw everything.
+        ANativeWindow* const window = s->getNativeWindow();
+        int age = 0;
+        if (window == nullptr || window->query(window, NATIVE_WINDOW_BUFFER_AGE, &age) != 0) {
+            age = 0;
+        }
+        *value = age;
+        return EGL_TRUE;
+    }
     if (s->getColorSpaceAttribute(attribute, value)) {
         return EGL_TRUE;
     } else if (s->getSmpte2086Attribute(attribute, value)) {
